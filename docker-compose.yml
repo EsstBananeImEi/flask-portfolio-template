@@ -1,0 +1,10 @@
+services:
+  portfolio:
+    build: .
+    container_name: portfolio
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./data:/data
+    env_file: .env
+    restart: unless-stopped

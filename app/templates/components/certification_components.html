@@ -1,0 +1,104 @@
+{# templates/components/certification_components.html #}
+
+{% macro certification_tile(certification, index, openCertTile) %}
+<div class="rounded-xl p-5 flex flex-col items-center cursor-pointer col-span-1 md:col-span-2 stagger-item border transition-colors duration-150"
+    style="background-color: var(--surface-raised); border-color: var(--border-default);"
+    onmouseover="this.style.borderColor='var(--border-strong)';"
+    onmouseout="this.style.borderColor='var(--border-default)';"
+    @click="openCertTile = (openCertTile === {{ index }} ? null : {{ index }})">
+
+    <div class="w-14 h-14 md:w-16 md:h-16 rounded-lg flex items-center justify-center mb-4"
+        style="background-color: var(--surface-overlay);">
+        <img src="{{ url_for('static', filename=certification.image.replace('static/', '')) }}"
+            alt="{{ certification.name }} Icon" class="w-10 h-10 md:w-12 md:h-12 object-contain">
+    </div>
+    <div class="skill-text text-center">
+        <h3 class="text-sm font-semibold leading-snug mb-1" style="color: var(--text-primary);">
+            {{ certification.name }}
+        </h3>
+        <p class="text-xs font-mono" style="color: var(--text-muted);">{{ certification.date }}</p>
+    </div>
+</div>
+{% endmacro %}
+
+{% macro certification_modal(certifications, openCertTile) %}
+<div x-show="openCertTile !== null" x-cloak class="fixed inset-0 z-50" @click="openCertTile = null">
+
+    <!-- Backdrop -->
+    <div class="absolute inset-0 backdrop-blur-sm"
+        style="background-color: rgba(0,0,0,0.5);"
+        x-show="openCertTile !== null"
+        x-transition:enter="transition ease-out duration-200"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-150"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"></div>
+
+    <!-- Drawer Panel -->
+    <div class="fixed left-0 right-0 top-0 bottom-0 md:left-auto md:right-0 md:top-0 md:bottom-0 md:w-[480px] md:max-w-[90vw]
+                shadow-2xl overflow-y-auto border-l"
+        style="background-color: var(--surface-elevated); border-color: var(--border-default);"
+        @click.stop
+        x-transition:enter="transition ease-out duration-300 transform"
+        x-transition:enter-start="md:translate-x-full translate-y-full"
+        x-transition:enter-end="md:translate-x-0 translate-y-0"
+        x-transition:leave="transition ease-in duration-200 transform"
+        x-transition:leave-start="md:translate-x-0 translate-y-0"
+        x-transition:leave-end="md:translate-x-full translate-y-full">
+
+        <div class="p-6 md:p-8">
+            {% for certification in certifications %}
+            <div x-show="openCertTile === {{ loop.index }}">
+                <img src="{{ url_for('static', filename=certification.image.replace('static/', '')) }}"
+                    alt="{{ certification.name }} Icon" class="w-16 h-16 mx-auto mb-6 object-contain">
+
+                <h3 class="text-xl font-bold text-center mb-1" style="color: var(--text-primary);">{{ certification.name }}</h3>
+                <p class="text-center text-xs font-mono mb-6" style="color: var(--text-muted);">{{ certification.date }}</p>
+
+                <div class="space-y-4">
+                    <div class="border-l-2 pl-4" style="border-color: var(--accent);">
+                        <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">{{ certification.info }}</p>
+                    </div>
+
+                    {% if certification.description %}
+                    <div class="border-l-2 pl-4" style="border-color: var(--border-default);">
+                        <strong class="text-xs uppercase tracking-widest" style="color: var(--text-muted);">Beschreibung</strong>
+                        <p class="mt-1 text-sm leading-relaxed" style="color: var(--text-secondary);">{{ certification.description }}</p>
+                    </div>
+                    {% endif %}
+
+                    {% if certification.link %}
+                    <div class="pt-4">
+                        <a href="{{ certification.link }}" target="_blank"
+                            class="inline-flex items-center gap-2 text-sm font-medium border rounded-lg px-4 py-2 transition-colors duration-150"
+                            style="border-color: var(--border-default); color: var(--text-secondary);"
+                            onmouseover="this.style.borderColor='var(--accent)'; this.style.color='var(--accent)';"
+                            onmouseout="this.style.borderColor='var(--border-default)'; this.style.color='var(--text-secondary)';">
+                            <span>Zum Zertifikat</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14">
+                                </path>
+                            </svg>
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+
+            <!-- Schließen-Button -->
+            <button class="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-md border transition-colors duration-150 z-20"
+                style="border-color: var(--border-default); color: var(--text-muted);"
+                onmouseover="this.style.borderColor='var(--border-strong)'; this.style.color='var(--text-primary)';"
+                onmouseout="this.style.borderColor='var(--border-default)'; this.style.color='var(--text-muted)';"
+                @click="openCertTile = null" aria-label="Schließen">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+</div>
+{% endmacro %}

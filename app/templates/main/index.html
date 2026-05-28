@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% import "components/github_components.html" as github_component %}
+{% import "components/project_components.html" as project_component %}
+{% import "components/skills_components.html" as skills_component %}
+{% import "components/contact_components.html" as contact_component %}
+{% import "components/bio_components.html" as bio_component %}
+{% import "components/style_components.html" as style_component %}
+{% import "components/certification_components.html" as certification_component %}
+{% import "components/timeline_components.html" as timeline_component %}
+
+{% block title %}{{ contact.get_full_name() }} – Portfolio{% endblock %}
+
+{% block content %}
+
+{{ bio_component.bio_section(contact, about, stats, timeline_items) }}
+
+<!-- Projekte Section -->
+{% call style_component.section_block('projects', 'bg-white/80', 'Projekte') %}
+{{ project_component.project_carousel(projects, 'openTile', 'projectSlide') }}
+{% endcall %}
+
+<!-- GitHub Projekte Section -->
+{% call style_component.section_block('github-projects', 'bg-white/30', 'Open Source Portfolio') %}
+{{ github_component.github_carousel(github_projects, 'openGitTile', 'githubSlide') }}
+{% endcall %}
+
+<!-- Skills Section -->
+{% call style_component.section_block('skills', 'bg-white/80', 'Kompetenzen') %}
+<div x-data="{ activeCategory: 'all', searchTerm: '' }">
+
+    <!-- Suchfeld -->
+    <div class="mb-6 max-w-sm">
+        <div class="relative">
+            <input type="text" x-model="searchTerm" placeholder="Skills durchsuchen..."
+                class="w-full px-4 py-2 pl-9 text-sm rounded-lg border focus:outline-none transition-colors duration-150"
+                style="background-color: var(--surface-overlay); border-color: var(--border-default); color: var(--text-primary);"
+                onfocus="this.style.borderColor='var(--accent)';"
+                onblur="this.style.borderColor='var(--border-default)';">
+            <svg class="w-4 h-4 absolute left-3 top-2.5" style="color: var(--text-muted);"
+                fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Kategorie Tabs — einheitlicher Accent-Stil -->
+    <div class="mb-8">
+        <div class="flex gap-2 flex-wrap">
+            {% set categories = [('all', 'Alle'), ('frontend', 'Frontend'), ('backend', 'Backend'), ('cloud', 'Cloud & DevOps'), ('tools', 'Tools')] %}
+            {% for cat_id, cat_label in categories %}
+            <button @click="activeCategory = '{{ cat_id }}'"
+                class="px-4 py-1.5 text-sm font-medium rounded-md border transition-colors duration-150"
+                :style="activeCategory === '{{ cat_id }}'
+                    ? 'background-color: var(--accent); border-color: var(--accent); color: #fff;'
+                    : 'background-color: transparent; border-color: var(--border-default); color: var(--text-secondary);'"
+                :onmouseover="activeCategory !== '{{ cat_id }}' ? 'this.style.borderColor=\'var(--border-strong)\'; this.style.color=\'var(--text-primary)\'' : ''"
+                :onmouseout="activeCategory !== '{{ cat_id }}' ? 'this.style.borderColor=\'var(--border-default)\'; this.style.color=\'var(--text-secondary)\'' : ''">
+                {{ cat_label }}
+            </button>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Skills Grid -->
+    <div class="relative">
+        <!-- Skills Grid -->
+        <div
+            class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 text-center stagger-container">
+            {% for skill in skills %}
+            {{ skills_component.skill_tile(skill, loop.index, 'openSkill', 'searchTerm', 'activeCategory') }}
+            {% endfor %}
+        </div>
+
+        <!-- Keine Ergebnisse Meldung -->
+        <div x-show="(() => {
+            const filtered = [{% for skill in skills %}'{{ skill.name }}'{{ ',' if not loop.last }}{% endfor %}].filter((name, idx) => {
+                const categories = [{% for skill in skills %}'{{ skill.category }}'{{ ',' if not loop.last }}{% endfor %}];
+                return (activeCategory === 'all' || categories[idx] === activeCategory) &&
+                       (searchTerm === '' || name.toLowerCase().includes(searchTerm.toLowerCase()));
+            });
+            return filtered.length === 0;
+        })()" class="absolute inset-0 flex flex-col items-center justify-center">
+            <svg class="w-10 h-10 mb-3" style="color: var(--border-strong);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                    d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <p class="text-sm font-medium" style="color: var(--text-muted);">Keine Skills gefunden</p>
+            <p class="text-xs mt-1" style="color: var(--text-muted);">Andere Kategorie oder Suchbegriff versuchen</p>
+        </div>
+    </div>
+</div>
+{% endcall %}
+
+<!-- Zertifikate Section -->
+{% if certifications %}
+{% call style_component.section_block('certifications', 'bg-white/30', 'Zertifizierungen') %}
+<div>
+    <div class="grid grid-cols-4 md:grid-cols-8 lg:grid-cols-6 gap-4 text-center stagger-container">
+        {% for certification in certifications %}
+        {{ certification_component.certification_tile(certification, loop.index, 'openCertTile') }}
+        {% endfor %}
+    </div>
+</div>
+{% endcall %}
+{% endif %}
+
+<!-- Kontakt Section -->
+{% call style_component.section_block('contact', 'bg-white/80', 'Kontakt', compact=True, centered=True) %}
+{{ contact_component.contact_information(contact) }}
+{% endcall %}
+
+<!-- ========== MODALS AUF BODY-EBENE ========== -->
+<!-- Alle Modals werden hier auf oberster Ebene gerendert für korrekte Viewport-Positionierung -->
+
+{{ project_component.project_modal(projects, 'openTile') }}
+
+{{ github_component.github_modal(github_projects, 'openGitTile') }}
+
+{{ skills_component.skill_modal(skills, 'openSkill') }}
+
+{% if certifications %}
+{{ certification_component.certification_modal(certifications, 'openCertTile') }}
+{% endif %}
+
+{% endblock %}

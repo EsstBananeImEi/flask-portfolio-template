@@ -1,0 +1,59 @@
+{# templates/components/navbar_components.html #}
+
+{% set nav_links = [
+{"anchor": "projects", "text": "Projekte"},
+{"anchor": "github-projects", "text": "GitHub"},
+{"anchor": "skills", "text": "Skills"},
+{"anchor": "certifications", "text": "Zertifikate"},
+{"anchor": "contact", "text": "Kontakt"},
+{"anchor": "hero", "text": "About"}
+] %}
+
+<!-- Links für Mobile -->
+{% macro mobile_nav_link() -%}
+{% for link in nav_links %}
+{% if request.endpoint == 'main.index' %}
+<a href="#{{ link.anchor }}"
+    class="flex items-center px-3 py-2.5 text-sm font-medium rounded-md transition-colors duration-150"
+    style="color: var(--text-secondary);"
+    onmouseover="this.style.color='var(--text-primary)'; this.style.backgroundColor='var(--surface-overlay)';"
+    onmouseout="this.style.color='var(--text-secondary)'; this.style.backgroundColor='transparent';"
+    @click="mobileOpen = false">
+    {{ link.text }}
+</a>
+{% else %}
+<a href="{{ url_for('main.index', _anchor=link.anchor) }}"
+    class="flex items-center px-3 py-2.5 text-sm font-medium rounded-md transition-colors duration-150"
+    style="color: var(--text-secondary);"
+    onmouseover="this.style.color='var(--text-primary)'; this.style.backgroundColor='var(--surface-overlay)';"
+    onmouseout="this.style.color='var(--text-secondary)'; this.style.backgroundColor='transparent';"
+    @click="mobileOpen = false">
+    {{ link.text }}
+</a>
+{% endif %}
+{% endfor %}
+{% endmacro %}
+
+<!-- Links für Desktop -->
+{% macro nav_link() -%}
+{% for link in nav_links %}
+{% if request.endpoint == 'main.index' %}
+<a href="#{{ link.anchor }}"
+    class="px-3 py-1.5 text-sm font-medium rounded-md transition-colors duration-150 relative"
+    style="color: var(--text-secondary);"
+    onmouseover="this.style.color='var(--text-primary)';"
+    onmouseout="this.style.color='var(--text-secondary)';">
+    {{ link.text }}
+</a>
+{% else %}
+<a href="{{ url_for('main.index', _anchor=link.anchor) }}"
+    class="px-3 py-1.5 text-sm font-medium rounded-md transition-colors duration-150 relative"
+    style="color: var(--text-secondary);"
+    onmouseover="this.style.color='var(--text-primary)';"
+    onmouseout="this.style.color='var(--text-secondary)';">
+    {{ link.text }}
+</a>
+{% endif %}
+{% endfor %}
+{% endmacro %}
+

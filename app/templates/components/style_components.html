@@ -1,0 +1,26 @@
+{# templates/components/style_components.html #}
+
+{% macro section_title(text, centered=False) %}
+<div class="mb-6 stagger-item {{ 'text-center' if centered else '' }}">
+    <p class="text-xs font-semibold uppercase tracking-widest mb-2" style="color: var(--text-muted);">{{ text }}</p>
+    <div class="w-8 h-px {{ 'mx-auto' if centered else '' }}" style="background-color: var(--accent);"></div>
+</div>
+{% endmacro %}
+
+{% macro section_block(id, bg_class, title, compact=False, centered=False) %}
+{% set py = 'py-8' if compact else 'py-12' %}
+{% if 'bg-white/80' in bg_class %}
+<section id="{{ id }}" class="{{ py }} animate-section transition-colors duration-300"
+    style="background-color: var(--surface-raised);">
+{% elif 'bg-white/30' in bg_class %}
+<section id="{{ id }}" class="{{ py }} animate-section transition-colors duration-300"
+    style="background-color: var(--surface-base);">
+{% else %}
+<section id="{{ id }}" class="{{ py }} {{ bg_class }} animate-section transition-colors duration-300">
+{% endif %}
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 stagger-container">
+        {{ section_title(title, centered=centered) }}
+        {{ caller() }}
+    </div>
+</section>
+{% endmacro %}
